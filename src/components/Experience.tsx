@@ -77,7 +77,7 @@ const itemVariants = {
 
 const Experience = () => {
   return (
-    <section id="experience" className="py-32 px-4 relative overflow-hidden">
+    <section id="experience" className="py-20 px-4 relative overflow-hidden">
       {/* Background */}
       <div className="absolute inset-0 opacity-30" style={{
         backgroundImage: 'radial-gradient(circle at 1px 1px, hsl(var(--muted-foreground) / 0.1) 1px, transparent 0)',
