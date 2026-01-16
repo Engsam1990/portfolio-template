@@ -146,7 +146,7 @@ const Contact = () => {
   const remainingAttempts = getRemainingAttempts();
 
   return (
-    <section id="contact" className="py-32 px-4 relative overflow-hidden">
+    <section id="contact" className="py-16 px-4 relative overflow-hidden">
       {/* Background */}
       <div className="absolute inset-0 bg-gradient-to-t from-secondary/30 via-background to-background" />
       <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-[150px]" />
@@ -154,7 +154,7 @@ const Contact = () => {
 
       <div className="max-w-7xl mx-auto relative z-10">
         <motion.div 
-          className="text-center mb-20"
+          className="text-center mb-12"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}

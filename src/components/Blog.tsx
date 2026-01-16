@@ -110,7 +110,7 @@ const Blog = () => {
   const posts = blogPosts || fallbackPosts;
 
   return (
-    <section id="blog" className="py-32 px-4 relative overflow-hidden">
+    <section id="blog" className="py-16 px-4 relative overflow-hidden">
       {/* Background elements */}
       <div className="absolute inset-0 opacity-20" style={{
         backgroundImage: 'radial-gradient(circle at 1px 1px, hsl(var(--muted-foreground) / 0.1) 1px, transparent 0)',
@@ -121,7 +121,7 @@ const Blog = () => {
 
       <div className="max-w-7xl mx-auto relative z-10">
         <motion.div 
-          className="text-center mb-20"
+          className="text-center mb-12"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
