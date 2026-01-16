@@ -14,7 +14,7 @@ const Footer = () => {
 
   const resources = [
     { label: "Case Studies", href: "/case-study/truehearted", isPage: true },
-    { label: "Resume", href: "/Samuel_Mwaniki_Muthui_CV.pdf", isExternal: true },
+    { label: "Resume", href: "/Samuel_Mwaniki_Muthui_CV.pdf", isDownload: true },
   ];
 
   const socialLinks = [
@@ -81,11 +81,10 @@ const Footer = () => {
             <ul className="space-y-2">
               {resources.map((link) => (
                 <li key={link.label}>
-                  {link.isExternal ? (
+                  {link.isDownload ? (
                     <a
                       href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      download="Samuel_Mwaniki_Muthui_CV.pdf"
                       className="text-sm text-muted-foreground hover:text-foreground transition-colors"
                     >
                       {link.label}
