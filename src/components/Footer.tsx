@@ -5,17 +5,16 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   const quickLinks = [
-    { label: "About", href: "#about" },
-    { label: "Projects", href: "#projects" },
-    { label: "Services", href: "/services", isPage: true },
-    { label: "Blog", href: "#blog" },
-    { label: "Contact", href: "#contact" },
+    { label: "About", href: "https://samuelmuthui.top/#about", isExternal: true },
+    { label: "Skills", href: "https://samuelmuthui.top/#skills", isExternal: true },
+    { label: "Projects", href: "https://samuelmuthui.top/#projects", isExternal: true },
+    { label: "Blog", href: "https://samuelmuthui.top/#blog", isExternal: true },
+    { label: "Contact", href: "https://samuelmuthui.top/#contact", isExternal: true },
   ];
 
   const resources = [
     { label: "Case Studies", href: "/case-study/truehearted", isPage: true },
     { label: "Resume", href: "/Samuel_Mwaniki_Muthui_CV.pdf", isExternal: true },
-    { label: "Admin", href: "/admin/login", isPage: true },
   ];
 
   const socialLinks = [
@@ -65,21 +64,12 @@ const Footer = () => {
             <ul className="space-y-2">
               {quickLinks.map((link) => (
                 <li key={link.label}>
-                  {link.isPage ? (
-                    <Link
-                      to={link.href}
-                      className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      {link.label}
-                    </Link>
-                  ) : (
-                    <a
-                      href={link.href}
-                      className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      {link.label}
-                    </a>
-                  )}
+                  <a
+                    href={link.href}
+                    className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {link.label}
+                  </a>
                 </li>
               ))}
             </ul>
