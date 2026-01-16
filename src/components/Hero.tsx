@@ -116,10 +116,12 @@ const Hero = () => {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.8 }}
             >
-              <Button size="lg" className="group glow hover:scale-105 transition-all duration-300">
-                <Sparkles className="w-4 h-4 mr-2 group-hover:animate-pulse" />
-                Let's Work Together
-              </Button>
+              <a href="https://samuelmuthui.top/#contact">
+                <Button size="lg" className="group glow hover:scale-105 transition-all duration-300">
+                  <Sparkles className="w-4 h-4 mr-2 group-hover:animate-pulse" />
+                  Let's Work Together
+                </Button>
+              </a>
               <a href="/Samuel_Mwaniki_Muthui_CV.pdf" target="_blank" rel="noopener noreferrer">
                 <Button size="lg" variant="outline" className="group hover:border-primary/50 transition-all">
                   <Download className="w-4 h-4 mr-2 group-hover:-translate-y-1 transition-transform" />
