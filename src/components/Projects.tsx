@@ -53,6 +53,22 @@ const projects = [
     gradient: "from-blue-500 via-indigo-500 to-violet-500",
     featured: false,
     hasCaseStudy: false
+  },
+  {
+    title: "Beavoren Ventures",
+    subtitle: "Corporate Business Website",
+    slug: "beavoren-ventures",
+    url: "beavorenventures.co.ke",
+    description: "Business website with modern layout, service pages, and lead/contact capture. Focused on user-friendly navigation and maintainable updates.",
+    longDescription: "Lightweight pages optimized for faster load times, with a clean design and professional branding for enhanced business presence.",
+    tech: ["HTML5", "PHP", "MySQL", "JavaScript", "Deployment"],
+    metrics: [
+      { icon: Globe, value: "Modern", label: "Design" },
+      { icon: Users, value: "Lead", label: "Capture" },
+    ],
+    gradient: "from-amber-500 via-orange-500 to-red-500",
+    featured: false,
+    hasCaseStudy: false
   }
 ];
 
@@ -201,7 +217,7 @@ const Projects = () => {
 
         {/* More projects hint */}
         <motion.div 
-          className="text-center mt-12"
+          className="text-center mt-8"
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
