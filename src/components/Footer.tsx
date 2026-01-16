@@ -135,8 +135,8 @@ const Footer = () => {
             © {currentYear} Samuel Mwaniki Muthui. All rights reserved.
           </p>
           <div className="flex items-center gap-6 text-sm text-muted-foreground">
-            <a href="#" className="hover:text-foreground transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-foreground transition-colors">Terms of Service</a>
+            <Link to="/privacy-policy" className="hover:text-foreground transition-colors">Privacy Policy</Link>
+            <Link to="/terms-of-service" className="hover:text-foreground transition-colors">Terms of Service</Link>
             <span className="hidden md:inline">Made with ❤️ in Kenya</span>
           </div>
         </div>
