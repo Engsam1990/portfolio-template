@@ -69,6 +69,22 @@ const projects = [
     gradient: "from-amber-500 via-orange-500 to-red-500",
     featured: false,
     hasCaseStudy: false
+  },
+  {
+    title: "Karanja & Gisore Advocates",
+    subtitle: "Legal Services Website",
+    slug: "karanja-gisore",
+    url: "karanjagisore.com",
+    description: "Law firm website with layout updates, faster-loading pages, and reliability. Supported content updates and contact/lead flows.",
+    longDescription: "Professional legal services website maintained for performance and security, with streamlined client inquiry processes and operational updates.",
+    tech: ["HTML5", "PHP", "MySQL", "Maintenance", "Security"],
+    metrics: [
+      { icon: Globe, value: "Reliable", label: "Uptime" },
+      { icon: Users, value: "Client", label: "Focused" },
+    ],
+    gradient: "from-slate-500 via-gray-500 to-zinc-500",
+    featured: false,
+    hasCaseStudy: false
   }
 ];
 
