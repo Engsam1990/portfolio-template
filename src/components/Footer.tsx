@@ -5,11 +5,12 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   const quickLinks = [
-    { label: "About", href: "https://samuelmuthui.top/#about", isExternal: true },
-    { label: "Skills", href: "https://samuelmuthui.top/#skills", isExternal: true },
-    { label: "Projects", href: "https://samuelmuthui.top/#projects", isExternal: true },
-    { label: "Blog", href: "https://samuelmuthui.top/#blog", isExternal: true },
-    { label: "Contact", href: "https://samuelmuthui.top/#contact", isExternal: true },
+    { label: "About", href: "https://samuelmuthui.top/#about" },
+    { label: "Skills", href: "https://samuelmuthui.top/#skills" },
+    { label: "Projects", href: "https://samuelmuthui.top/#projects" },
+    { label: "Services", href: "/services", isPage: true },
+    { label: "Blog", href: "https://samuelmuthui.top/#blog" },
+    { label: "Contact", href: "https://samuelmuthui.top/#contact" },
   ];
 
   const resources = [
@@ -64,12 +65,21 @@ const Footer = () => {
             <ul className="space-y-2">
               {quickLinks.map((link) => (
                 <li key={link.label}>
-                  <a
-                    href={link.href}
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    {link.label}
-                  </a>
+                  {link.isPage ? (
+                    <Link
+                      to={link.href}
+                      className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  ) : (
+                    <a
+                      href={link.href}
+                      className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      {link.label}
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
