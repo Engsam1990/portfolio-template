@@ -138,8 +138,8 @@ const Hero = () => {
               <span className="text-sm text-muted-foreground">Find me on</span>
               <div className="flex gap-2">
                 {[
-                  { icon: Github, href: "https://github.com/samuelmuthui", label: "GitHub" },
-                  { icon: Linkedin, href: "https://linkedin.com/in/samuelmuthui", label: "LinkedIn" },
+                  { icon: Github, href: "https://github.com/Engsam1990", label: "GitHub" },
+                  { icon: Linkedin, href: "https://www.linkedin.com/in/samkeguru", label: "LinkedIn" },
                   { icon: Mail, href: "mailto:info@samuelmuthui.top", label: "Email" },
                 ].map((social, index) => (
                   <a
