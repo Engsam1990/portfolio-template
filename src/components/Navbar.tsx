@@ -98,10 +98,12 @@ const Navbar = () => {
         {/* Theme Toggle + CTA Button */}
         <div className="hidden md:flex items-center gap-2">
           <ThemeToggle />
-          <Button className="glow hover:scale-105 transition-all duration-300">
-            <Sparkles className="w-4 h-4 mr-2" />
-            Hire Me
-          </Button>
+          <a href="https://samuelmuthui.top/#contact">
+            <Button className="glow hover:scale-105 transition-all duration-300">
+              <Sparkles className="w-4 h-4 mr-2" />
+              Hire Me
+            </Button>
+          </a>
         </div>
 
         {/* Mobile menu button */}
@@ -152,10 +154,12 @@ const Navbar = () => {
             ))}
             <div className="pt-4 flex items-center gap-3">
               <ThemeToggle />
-              <Button className="flex-1 glow">
-                <Sparkles className="w-4 h-4 mr-2" />
-                Hire Me
-              </Button>
+              <a href="https://samuelmuthui.top/#contact" className="flex-1" onClick={() => setIsMobileMenuOpen(false)}>
+                <Button className="w-full glow">
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  Hire Me
+                </Button>
+              </a>
             </div>
           </motion.div>
         )}
