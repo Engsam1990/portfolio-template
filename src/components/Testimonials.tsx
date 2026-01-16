@@ -199,7 +199,7 @@ const Testimonials = () => {
   };
 
   return (
-    <section id="testimonials" className="py-32 px-4 relative overflow-hidden">
+    <section id="testimonials" className="py-16 px-4 relative overflow-hidden">
       {/* Background effects */}
       <div className="absolute inset-0 bg-gradient-to-b from-background via-secondary/20 to-background" />
       <div className="absolute top-1/3 left-1/4 w-80 h-80 bg-primary/10 rounded-full blur-[120px]" />
@@ -207,7 +207,7 @@ const Testimonials = () => {
 
       <div className="max-w-7xl mx-auto relative z-10">
         <motion.div
-          className="text-center mb-20"
+          className="text-center mb-12"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
