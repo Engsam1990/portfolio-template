@@ -22,7 +22,7 @@ const Footer = () => {
     { icon: Github, href: "https://github.com/Engsam1990", label: "GitHub" },
     { icon: Linkedin, href: "https://www.linkedin.com/in/samkeguru", label: "LinkedIn" },
     { icon: Twitter, href: "https://x.com/TrueHeartedKe", label: "X" },
-    { icon: Youtube, href: "https://youtube.com/@samuelmuthui", label: "YouTube" },
+    
     { icon: Mail, href: "mailto:info@samuelmuthui.top", label: "Email" },
   ];
 
