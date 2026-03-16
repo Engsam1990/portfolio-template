@@ -100,7 +100,7 @@ const projects = [
     ],
     gradient: "from-yellow-500 via-amber-500 to-orange-500",
     featured: true,
-    hasCaseStudy: false
+    hasCaseStudy: true
   }
 ];
 
