@@ -190,6 +190,78 @@ const caseStudies: Record<string, CaseStudy> = {
     },
     gradient: "from-emerald-500 via-teal-500 to-cyan-500",
   },
+  originhomes: {
+    slug: "originhomes",
+    title: "Origin Homes",
+    subtitle: "Real Estate Listing Platform",
+    url: "originhomes.co.ke",
+    heroImage: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1200&h=600&fit=crop",
+    overview: "Origin Homes is a modern real estate listing platform built for the Kenyan property market. The platform enables property developers and agents to showcase residential and commercial properties with rich media galleries, detailed specifications, and location-based search. Buyers and renters can browse listings, filter by property type, location, and budget, and submit inquiries directly through the platform.",
+    duration: "3 months",
+    role: "Full-Stack Developer",
+    team: "Solo developer with client collaboration",
+    metrics: [
+      { icon: Database, value: "2K+", label: "Property Listings" },
+      { icon: Users, value: "15K+", label: "Monthly Visitors" },
+      { icon: Globe, value: "47", label: "Counties Covered" },
+      { icon: TrendingUp, value: "60%", label: "Lead Conversion" },
+    ],
+    techStack: {
+      frontend: ["React", "TypeScript", "Tailwind CSS", "Responsive Design"],
+      backend: ["Node.js", "Express.js", "REST API"],
+      database: ["MySQL", "Query Optimization"],
+      infrastructure: ["Nginx", "Ubuntu Server", "SSL/TLS"],
+      integrations: ["Google Maps API", "Image CDN", "Email Notifications", "SEO Tools"],
+    },
+    challenges: [
+      {
+        title: "High-Resolution Image Management",
+        description: "Handling hundreds of high-resolution property images with fast load times, lazy loading, and responsive galleries across all device sizes.",
+      },
+      {
+        title: "Advanced Property Search & Filtering",
+        description: "Building a performant search system with multiple filter criteria including location, property type, price range, bedrooms, and amenities.",
+      },
+      {
+        title: "SEO for Property Listings",
+        description: "Ensuring each property listing is individually indexed and optimized for search engines to drive organic traffic from property seekers.",
+      },
+      {
+        title: "Lead Capture & Management",
+        description: "Creating a seamless inquiry flow that captures leads efficiently and notifies agents in real-time without losing potential buyers.",
+      },
+    ],
+    solutions: [
+      {
+        title: "Optimized Image Pipeline",
+        description: "Implemented image compression on upload, CDN delivery for fast loading, responsive srcsets for different screen sizes, and lazy loading with blur-up placeholders.",
+      },
+      {
+        title: "Faceted Search with Indexing",
+        description: "Built compound database indexes for common filter combinations, implemented full-text search for location queries, and cached popular search results for instant response.",
+      },
+      {
+        title: "Dynamic SEO Strategy",
+        description: "Generated unique meta tags, structured data (JSON-LD), and canonical URLs for each listing. Implemented server-side rendering for critical pages and an XML sitemap for crawlers.",
+      },
+      {
+        title: "Real-Time Lead Notification System",
+        description: "Built an inquiry system with email notifications to agents, lead tracking dashboard, and automated follow-up reminders to maximize conversion rates.",
+      },
+    ],
+    outcomes: [
+      { metric: "Listings", value: "2,000+", description: "Properties listed across Kenya" },
+      { metric: "Traffic", value: "15K+", description: "Monthly unique visitors" },
+      { metric: "Load Time", value: "<2s", description: "Average page load time" },
+      { metric: "Lead Conversion", value: "60%", description: "Inquiry to viewing conversion rate" },
+    ],
+    testimonial: {
+      quote: "Samuel delivered a stunning property platform that has transformed how we showcase our listings. The search functionality and SEO work have driven significant organic traffic, and the lead management system has boosted our sales pipeline dramatically.",
+      author: "Peter Njoroge",
+      role: "Director, Origin Homes",
+    },
+    gradient: "from-amber-500 via-orange-500 to-red-500",
+  },
 };
 
 const containerVariants = {
