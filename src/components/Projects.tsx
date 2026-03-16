@@ -85,6 +85,22 @@ const projects = [
     gradient: "from-slate-500 via-gray-500 to-zinc-500",
     featured: false,
     hasCaseStudy: false
+  },
+  {
+    title: "Origin Homes",
+    subtitle: "Real Estate Listing Platform",
+    slug: "origin-homes",
+    url: "originhomes.co.ke",
+    description: "A premium real estate platform for the Kenyan market featuring property listings for sale and rent, advanced search with filters by location, type, and price, and new development showcases.",
+    longDescription: "Full-featured property portal with verified listings across Nairobi's premium neighbourhoods, viewing bookings, dark mode support, and multi-category browsing for apartments, villas, townhouses, commercial spaces, and land.",
+    tech: ["React", "Node.js", "MySQL", "REST API", "Responsive Design", "SEO"],
+    metrics: [
+      { icon: Database, value: "2K+", label: "Properties" },
+      { icon: Globe, value: "Premium", label: "Listings" },
+    ],
+    gradient: "from-yellow-500 via-amber-500 to-orange-500",
+    featured: true,
+    hasCaseStudy: false
   }
 ];
 
