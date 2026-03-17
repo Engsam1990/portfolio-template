@@ -7,6 +7,7 @@ const experiences = [
   {
     title: "Full-Stack Web Developer",
     company: "Gradiel Supplies",
+    companyUrl: null as string | null,
     location: "Nairobi, Kenya",
     period: "2025 — Present",
     type: "Full-time",
