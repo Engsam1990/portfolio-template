@@ -22,6 +22,7 @@ const experiences = [
   {
     title: "Web Developer & IT Support Specialist",
     company: "Karanja & Gisore Advocates",
+    companyUrl: null as string | null,
     location: "Nairobi, Kenya",
     period: "2021 — 2024",
     type: "Full-time",
