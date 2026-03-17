@@ -52,6 +52,7 @@ const experiences = [
   {
     title: "Web Developer & IT Support",
     company: "Gyrex Consultant Ltd",
+    companyUrl: null as string | null,
     location: "Nairobi, Kenya",
     period: "2017 — 2018",
     type: "Full-time",
