@@ -322,6 +322,19 @@ const Admin = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
+                  <Button 
+                    className="w-full justify-start" 
+                    variant="default" 
+                    onClick={generateBlogPost}
+                    disabled={isGenerating}
+                  >
+                    {isGenerating ? (
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    ) : (
+                      <Sparkles className="w-4 h-4 mr-2" />
+                    )}
+                    {isGenerating ? "Generating Blog Post..." : "Generate AI Blog Post"}
+                  </Button>
                   <Button className="w-full justify-start" variant="outline" onClick={() => setActiveTab("blog")}>
                     <Plus className="w-4 h-4 mr-2" />
                     Add Blog Post
