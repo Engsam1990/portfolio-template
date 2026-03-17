@@ -365,7 +365,22 @@ const Admin = () => {
                   <CardTitle>Blog Posts</CardTitle>
                   <CardDescription>Manage your blog articles</CardDescription>
                 </div>
-                <BlogPostDialog onSuccess={() => queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] })} />
+                <div className="flex items-center gap-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={generateBlogPost}
+                    disabled={isGenerating}
+                  >
+                    {isGenerating ? (
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    ) : (
+                      <Sparkles className="w-4 h-4 mr-2" />
+                    )}
+                    {isGenerating ? "Generating..." : "AI Generate"}
+                  </Button>
+                  <BlogPostDialog onSuccess={() => queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] })} />
+                </div>
               </CardHeader>
               <CardContent>
                 <Table>
