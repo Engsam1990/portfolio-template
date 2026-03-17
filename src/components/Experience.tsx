@@ -7,6 +7,7 @@ const experiences = [
   {
     title: "Full-Stack Web Developer",
     company: "Gradiel Supplies",
+    companyUrl: null as string | null,
     location: "Nairobi, Kenya",
     period: "2025 — Present",
     type: "Full-time",
@@ -35,6 +36,7 @@ const experiences = [
   {
     title: "Web Developer",
     company: "Alliance Afrique Ltd",
+    companyUrl: "http://oaksted.co.ke/",
     location: "Nairobi, Kenya",
     period: "2018 — 2021",
     type: "Full-time",
