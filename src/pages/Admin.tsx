@@ -185,6 +185,31 @@ const Admin = () => {
     }
   });
 
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const generateBlogPost = async () => {
+    setIsGenerating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-blog-post");
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
+      toast({ 
+        title: "Blog Post Generated! 🎉", 
+        description: `"${data.title}" has been published.` 
+      });
+    } catch (error: any) {
+      console.error("Generation error:", error);
+      toast({ 
+        title: "Generation Failed", 
+        description: error.message || "Failed to generate blog post", 
+        variant: "destructive" 
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
