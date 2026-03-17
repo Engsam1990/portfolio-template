@@ -26,7 +26,9 @@ import {
   Users,
   TrendingUp,
   Clock,
-  BarChart3
+  BarChart3,
+  Sparkles,
+  Loader2
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
@@ -183,6 +185,31 @@ const Admin = () => {
     }
   });
 
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const generateBlogPost = async () => {
+    setIsGenerating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-blog-post");
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] });
+      toast({ 
+        title: "Blog Post Generated! 🎉", 
+        description: `"${data.title}" has been published.` 
+      });
+    } catch (error: any) {
+      console.error("Generation error:", error);
+      toast({ 
+        title: "Generation Failed", 
+        description: error.message || "Failed to generate blog post", 
+        variant: "destructive" 
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -295,6 +322,19 @@ const Admin = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
+                  <Button 
+                    className="w-full justify-start" 
+                    variant="default" 
+                    onClick={generateBlogPost}
+                    disabled={isGenerating}
+                  >
+                    {isGenerating ? (
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    ) : (
+                      <Sparkles className="w-4 h-4 mr-2" />
+                    )}
+                    {isGenerating ? "Generating Blog Post..." : "Generate AI Blog Post"}
+                  </Button>
                   <Button className="w-full justify-start" variant="outline" onClick={() => setActiveTab("blog")}>
                     <Plus className="w-4 h-4 mr-2" />
                     Add Blog Post
@@ -325,7 +365,22 @@ const Admin = () => {
                   <CardTitle>Blog Posts</CardTitle>
                   <CardDescription>Manage your blog articles</CardDescription>
                 </div>
-                <BlogPostDialog onSuccess={() => queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] })} />
+                <div className="flex items-center gap-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={generateBlogPost}
+                    disabled={isGenerating}
+                  >
+                    {isGenerating ? (
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    ) : (
+                      <Sparkles className="w-4 h-4 mr-2" />
+                    )}
+                    {isGenerating ? "Generating..." : "AI Generate"}
+                  </Button>
+                  <BlogPostDialog onSuccess={() => queryClient.invalidateQueries({ queryKey: ["admin-blog-posts"] })} />
+                </div>
               </CardHeader>
               <CardContent>
                 <Table>
