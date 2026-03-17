@@ -153,7 +153,13 @@ const Experience = () => {
                         <div className="flex flex-wrap items-center gap-4 text-muted-foreground">
                           <div className="flex items-center gap-2">
                             <Briefcase className="w-4 h-4 text-primary" />
-                            <span className="font-medium text-foreground">{exp.company}</span>
+                            {exp.companyUrl ? (
+                              <a href={exp.companyUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-foreground hover:text-primary transition-colors underline-offset-4 hover:underline">
+                                {exp.company}
+                              </a>
+                            ) : (
+                              <span className="font-medium text-foreground">{exp.company}</span>
+                            )}
                           </div>
                           <div className="flex items-center gap-2">
                             <MapPin className="w-4 h-4" />
