@@ -26,7 +26,9 @@ import {
   Users,
   TrendingUp,
   Clock,
-  BarChart3
+  BarChart3,
+  Sparkles,
+  Loader2
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
