@@ -147,13 +147,7 @@ const AdminLogin = () => {
           </CardContent>
         </Card>
 
-        <div className="text-center mt-6 space-y-2">
-          <p className="text-sm text-muted-foreground">
-            Don't have an account?{" "}
-            <a href="/admin/signup" className="text-primary hover:underline">
-              Sign Up
-            </a>
-          </p>
+        <div className="text-center mt-6">
           <p className="text-sm text-muted-foreground">
             <a href="/" className="text-primary hover:underline">
               ← Back to Portfolio
