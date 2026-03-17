@@ -202,18 +202,21 @@ const Services = () => {
     setIsSubmitting(true);
 
     try {
-      const { error } = await supabase.from("bookings").insert({
-        service_id: selectedService?.id,
-        name: bookingForm.name,
-        email: bookingForm.email,
-        phone: bookingForm.phone,
-        company: bookingForm.company,
-        message: bookingForm.message,
-        preferred_date: bookingDate?.toISOString().split("T")[0],
-        preferred_time: bookingForm.preferred_time
+      const { data, error } = await supabase.functions.invoke("create-booking", {
+        body: {
+          service_id: selectedService?.id || null,
+          name: bookingForm.name,
+          email: bookingForm.email,
+          phone: bookingForm.phone || null,
+          company: bookingForm.company || null,
+          message: bookingForm.message || null,
+          preferred_date: bookingDate?.toISOString().split("T")[0] || null,
+          preferred_time: bookingForm.preferred_time || null
+        }
       });
 
       if (error) throw error;
+      if (data?.error) throw new Error(data.error);
 
       toast({
         title: "Booking Request Sent! 🎉",
