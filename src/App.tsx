@@ -7,6 +7,7 @@ import Index from "./pages/Index";
 import CaseStudy from "./pages/CaseStudy";
 import Services from "./pages/Services";
 import BlogPost from "./pages/BlogPost";
+import BlogListing from "./pages/BlogListing";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
 import AdminLogin from "./pages/AdminLogin";
@@ -29,6 +30,7 @@ const App = () => (
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms-of-service" element={<TermsOfService />} />
           <Route path="/case-study/:slug" element={<CaseStudy />} />
+          <Route path="/blog" element={<BlogListing />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/admin/login" element={<AdminLogin />} />
           
