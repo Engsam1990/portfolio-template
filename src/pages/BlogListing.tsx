@@ -3,8 +3,9 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Calendar, Clock, ArrowRight, BookOpen, Search } from "lucide-react";
+import { Calendar, Clock, ArrowRight, BookOpen, Search, ChevronLeft, ChevronRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,6 +13,8 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ScrollProgress from "@/components/ScrollProgress";
 import SEO from "@/components/SEO";
+
+const POSTS_PER_PAGE = 9;
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -33,6 +36,7 @@ const itemVariants = {
 const BlogListing = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const { data: blogPosts, isLoading } = useQuery({
     queryKey: ["all-blog-posts"],
@@ -49,11 +53,8 @@ const BlogListing = () => {
   });
 
   const posts = blogPosts || [];
-
-  // Get all unique tags
   const allTags = Array.from(new Set(posts.flatMap(p => p.tags || [])));
 
-  // Filter posts
   const filteredPosts = posts.filter(post => {
     const matchesSearch = !searchQuery || 
       post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -61,6 +62,23 @@ const BlogListing = () => {
     const matchesTag = !selectedTag || post.tags?.includes(selectedTag);
     return matchesSearch && matchesTag;
   });
+
+  const totalPages = Math.ceil(filteredPosts.length / POSTS_PER_PAGE);
+  const paginatedPosts = filteredPosts.slice(
+    (currentPage - 1) * POSTS_PER_PAGE,
+    currentPage * POSTS_PER_PAGE
+  );
+
+  // Reset to page 1 when filters change
+  const handleSearch = (value: string) => {
+    setSearchQuery(value);
+    setCurrentPage(1);
+  };
+
+  const handleTagSelect = (tag: string | null) => {
+    setSelectedTag(tag);
+    setCurrentPage(1);
+  };
 
   return (
     <>
@@ -99,7 +117,7 @@ const BlogListing = () => {
                 <Input
                   placeholder="Search articles..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => handleSearch(e.target.value)}
                   className="pl-10 glass border-border/50"
                 />
               </div>
@@ -116,7 +134,7 @@ const BlogListing = () => {
                 <Badge
                   variant={selectedTag === null ? "default" : "secondary"}
                   className="cursor-pointer hover:bg-primary/20 transition-colors"
-                  onClick={() => setSelectedTag(null)}
+                  onClick={() => handleTagSelect(null)}
                 >
                   All
                 </Badge>
@@ -125,7 +143,7 @@ const BlogListing = () => {
                     key={tag}
                     variant={selectedTag === tag ? "default" : "secondary"}
                     className="cursor-pointer hover:bg-primary/20 transition-colors"
-                    onClick={() => setSelectedTag(tag === selectedTag ? null : tag)}
+                    onClick={() => handleTagSelect(tag === selectedTag ? null : tag)}
                   >
                     {tag}
                   </Badge>
@@ -154,64 +172,106 @@ const BlogListing = () => {
                 <p className="text-lg">No articles found.</p>
               </div>
             ) : (
-              <motion.div 
-                className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
-                variants={containerVariants}
-                initial="hidden"
-                animate="visible"
-              >
-                {filteredPosts.map((post) => (
-                  <motion.div key={post.id} variants={itemVariants}>
-                    <Link to={`/blog/${post.slug}`}>
-                      <Card className="group glass hover:border-primary/50 transition-all duration-500 hover:-translate-y-2 hover:glow overflow-hidden h-full flex flex-col">
-                        <div className="relative overflow-hidden">
-                          <img 
-                            src={post.cover_image || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&h=400&fit=crop"} 
-                            alt={post.title}
-                            className="w-full h-48 object-cover transition-transform duration-700 group-hover:scale-110"
-                            loading="lazy"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent" />
-                        </div>
-                        
-                        <CardContent className="p-6 flex flex-col flex-1">
-                          <div className="flex flex-wrap gap-2 mb-4">
-                            {post.tags?.map((tag: string, i: number) => (
-                              <Badge key={i} variant="secondary" className="text-xs bg-primary/10 text-primary border-primary/20">
-                                {tag}
-                              </Badge>
-                            ))}
+              <>
+                <motion.div 
+                  className="grid md:grid-cols-2 lg:grid-cols-3 gap-8"
+                  variants={containerVariants}
+                  initial="hidden"
+                  animate="visible"
+                  key={currentPage}
+                >
+                  {paginatedPosts.map((post) => (
+                    <motion.div key={post.id} variants={itemVariants}>
+                      <Link to={`/blog/${post.slug}`}>
+                        <Card className="group glass hover:border-primary/50 transition-all duration-500 hover:-translate-y-2 hover:glow overflow-hidden h-full flex flex-col">
+                          <div className="relative overflow-hidden">
+                            <img 
+                              src={post.cover_image || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&h=400&fit=crop"} 
+                              alt={post.title}
+                              className="w-full h-48 object-cover transition-transform duration-700 group-hover:scale-110"
+                              loading="lazy"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent" />
                           </div>
                           
-                          <h2 className="text-lg font-bold mb-3 line-clamp-2 group-hover:text-primary transition-colors">
-                            {post.title}
-                          </h2>
-                          
-                          <p className="text-sm text-muted-foreground mb-4 line-clamp-3 flex-1">
-                            {post.excerpt}
-                          </p>
-                          
-                          <div className="flex items-center justify-between pt-4 border-t border-border/50">
-                            <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                              <span className="flex items-center gap-1">
-                                <Calendar className="w-3 h-3" />
-                                {new Date(post.published_at!).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                              </span>
-                              <span className="flex items-center gap-1">
-                                <Clock className="w-3 h-3" />
-                                {post.read_time}
+                          <CardContent className="p-6 flex flex-col flex-1">
+                            <div className="flex flex-wrap gap-2 mb-4">
+                              {post.tags?.map((tag: string, i: number) => (
+                                <Badge key={i} variant="secondary" className="text-xs bg-primary/10 text-primary border-primary/20">
+                                  {tag}
+                                </Badge>
+                              ))}
+                            </div>
+                            
+                            <h2 className="text-lg font-bold mb-3 line-clamp-2 group-hover:text-primary transition-colors">
+                              {post.title}
+                            </h2>
+                            
+                            <p className="text-sm text-muted-foreground mb-4 line-clamp-3 flex-1">
+                              {post.excerpt}
+                            </p>
+                            
+                            <div className="flex items-center justify-between pt-4 border-t border-border/50">
+                              <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                                <span className="flex items-center gap-1">
+                                  <Calendar className="w-3 h-3" />
+                                  {new Date(post.published_at!).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                                </span>
+                                <span className="flex items-center gap-1">
+                                  <Clock className="w-3 h-3" />
+                                  {post.read_time}
+                                </span>
+                              </div>
+                              <span className="text-primary text-sm font-medium flex items-center gap-1 group-hover:gap-2 transition-all">
+                                Read <ArrowRight className="w-4 h-4" />
                               </span>
                             </div>
-                            <span className="text-primary text-sm font-medium flex items-center gap-1 group-hover:gap-2 transition-all">
-                              Read <ArrowRight className="w-4 h-4" />
-                            </span>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </Link>
-                  </motion.div>
-                ))}
-              </motion.div>
+                          </CardContent>
+                        </Card>
+                      </Link>
+                    </motion.div>
+                  ))}
+                </motion.div>
+
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <div className="flex items-center justify-center gap-2 mt-12">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="glass"
+                      onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                      disabled={currentPage === 1}
+                    >
+                      <ChevronLeft className="w-4 h-4 mr-1" />
+                      Previous
+                    </Button>
+                    
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                      <Button
+                        key={page}
+                        variant={page === currentPage ? "default" : "outline"}
+                        size="sm"
+                        className={page === currentPage ? "" : "glass"}
+                        onClick={() => setCurrentPage(page)}
+                      >
+                        {page}
+                      </Button>
+                    ))}
+
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="glass"
+                      onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                      disabled={currentPage === totalPages}
+                    >
+                      Next
+                      <ChevronRight className="w-4 h-4 ml-1" />
+                    </Button>
+                  </div>
+                )}
+              </>
             )}
           </div>
         </main>
