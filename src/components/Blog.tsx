@@ -230,14 +230,16 @@ const Blog = () => {
           viewport={{ once: true }}
           transition={{ delay: 0.3 }}
         >
-          <Button 
-            variant="outline" 
-            size="lg" 
-            className="glass hover:bg-primary/10 hover:border-primary/50 group"
-          >
-            View All Articles
-            <ExternalLink className="w-4 h-4 ml-2 group-hover:rotate-12 transition-transform" />
-          </Button>
+          <Link to="/blog">
+            <Button 
+              variant="outline" 
+              size="lg" 
+              className="glass hover:bg-primary/10 hover:border-primary/50 group"
+            >
+              View All Articles
+              <ExternalLink className="w-4 h-4 ml-2 group-hover:rotate-12 transition-transform" />
+            </Button>
+          </Link>
         </motion.div>
       </div>
     </section>
