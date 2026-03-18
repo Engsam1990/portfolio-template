@@ -7,6 +7,7 @@ import Index from "./pages/Index";
 import CaseStudy from "./pages/CaseStudy";
 import Services from "./pages/Services";
 import BlogPost from "./pages/BlogPost";
+import BlogListing from "./pages/BlogListing";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService";
 import AdminLogin from "./pages/AdminLogin";
