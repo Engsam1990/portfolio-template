@@ -1,5 +1,6 @@
 import { useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect, useRef } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
@@ -512,6 +513,23 @@ Socket.io makes it easy to add real-time features to your applications.
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
   const { toast } = useToast();
+  const articleRef = useRef<HTMLDivElement>(null);
+  const [readProgress, setReadProgress] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!articleRef.current) return;
+      const el = articleRef.current;
+      const rect = el.getBoundingClientRect();
+      const totalHeight = el.scrollHeight;
+      const scrolled = Math.max(0, -rect.top);
+      const viewable = totalHeight - window.innerHeight;
+      const pct = viewable > 0 ? Math.min(100, Math.round((scrolled / viewable) * 100)) : 0;
+      setReadProgress(pct);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const { data: post, isLoading } = useQuery({
     queryKey: ["blog-post", slug],
@@ -634,6 +652,33 @@ const BlogPost = () => {
         tags={post.tags || []}
       />
       <ScrollProgress />
+      
+      {/* Reading Progress Indicator */}
+      {readProgress > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="fixed top-1 right-4 z-[61] bg-background/80 backdrop-blur-sm border border-border rounded-full px-3 py-1 flex items-center gap-2 shadow-lg"
+        >
+          <div className="w-8 h-8 relative">
+            <svg className="w-8 h-8 -rotate-90" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15" fill="none" stroke="hsl(var(--muted))" strokeWidth="3" />
+              <circle
+                cx="18" cy="18" r="15" fill="none"
+                stroke="hsl(var(--primary))"
+                strokeWidth="3"
+                strokeDasharray={`${readProgress * 0.9425} 94.25`}
+                strokeLinecap="round"
+                className="transition-all duration-200"
+              />
+            </svg>
+            <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-foreground">
+              {readProgress}%
+            </span>
+          </div>
+        </motion.div>
+      )}
+
       <Navbar />
 
       {/* Hero */}
@@ -720,7 +765,7 @@ const BlogPost = () => {
       )}
 
       {/* Content */}
-      <section className="px-4 pb-20">
+      <section className="px-4 pb-20" ref={articleRef}>
         <motion.article
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
