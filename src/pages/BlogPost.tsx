@@ -513,6 +513,23 @@ Socket.io makes it easy to add real-time features to your applications.
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
   const { toast } = useToast();
+  const articleRef = useRef<HTMLDivElement>(null);
+  const [readProgress, setReadProgress] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!articleRef.current) return;
+      const el = articleRef.current;
+      const rect = el.getBoundingClientRect();
+      const totalHeight = el.scrollHeight;
+      const scrolled = Math.max(0, -rect.top);
+      const viewable = totalHeight - window.innerHeight;
+      const pct = viewable > 0 ? Math.min(100, Math.round((scrolled / viewable) * 100)) : 0;
+      setReadProgress(pct);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const { data: post, isLoading } = useQuery({
     queryKey: ["blog-post", slug],
