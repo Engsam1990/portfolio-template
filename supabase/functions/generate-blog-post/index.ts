@@ -58,48 +58,52 @@ serve(async (req: Request) => {
   }
 
   try {
-    // Authenticate caller as admin
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader?.startsWith("Bearer ")) {
-      return new Response(
-        JSON.stringify({ error: "Unauthorized" }),
-        { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
+    const body = await req.json().catch(() => ({}));
+    const isCronTrigger = typeof body.trigger === "string" && body.trigger.startsWith("cron-");
+
+    // For non-cron requests, require admin authentication
+    if (!isCronTrigger) {
+      const authHeader = req.headers.get("Authorization");
+      if (!authHeader?.startsWith("Bearer ")) {
+        return new Response(
+          JSON.stringify({ error: "Unauthorized" }),
+          { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      }
+
+      const authClient = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_ANON_KEY")!,
+        { global: { headers: { Authorization: authHeader } } }
       );
-    }
 
-    const authClient = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: authHeader } } }
-    );
+      const token = authHeader.replace("Bearer ", "");
+      const { data: claimsData, error: claimsError } = await authClient.auth.getUser(token);
+      if (claimsError || !claimsData?.user) {
+        return new Response(
+          JSON.stringify({ error: "Unauthorized" }),
+          { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      }
 
-    const token = authHeader.replace("Bearer ", "");
-    const { data: claimsData, error: claimsError } = await authClient.auth.getUser(token);
-    if (claimsError || !claimsData?.user) {
-      return new Response(
-        JSON.stringify({ error: "Unauthorized" }),
-        { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
-    }
+      const { data: roleData } = await authClient
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", claimsData.user.id)
+        .eq("role", "admin")
+        .maybeSingle();
 
-    const { data: roleData } = await authClient
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", claimsData.user.id)
-      .eq("role", "admin")
-      .maybeSingle();
-
-    if (!roleData) {
-      return new Response(
-        JSON.stringify({ error: "Forbidden: admin role required" }),
-        { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
+      if (!roleData) {
+        return new Response(
+          JSON.stringify({ error: "Forbidden: admin role required" }),
+          { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      }
     }
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
-    // Use service role client for inserting blog posts
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
@@ -107,6 +111,8 @@ serve(async (req: Request) => {
 
     // Pick a random topic
     const topic = TOPICS[Math.floor(Math.random() * TOPICS.length)];
+
+    console.log(`Generating blog post about: "${topic}" (trigger: ${body.trigger || "manual"})`);
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -119,11 +125,17 @@ serve(async (req: Request) => {
         messages: [
           {
             role: "system",
-            content: `You are a senior full-stack developer named Samuel Mwaniki Muthui writing technical blog posts. Write in first person, sharing practical experience. Use markdown formatting with code examples. Posts should be 800-1200 words, educational and actionable. Include real-world scenarios from building web apps in the Kenyan tech ecosystem when relevant.`,
+            content: `You are a senior full-stack developer named Samuel Mwaniki Muthui writing technical blog posts. Write in first person, sharing practical experience. Use markdown formatting with code examples. Posts should be 1000-1500 words, educational and actionable. Include real-world scenarios from building web apps in the Kenyan tech ecosystem when relevant. Make the content in-depth with multiple sections, practical tips, and production-ready code examples.`,
           },
           {
             role: "user",
-            content: `Write a detailed technical blog post about: "${topic}". Make it practical with code examples.`,
+            content: `Write a detailed, high-quality technical blog post about: "${topic}". Include:
+- A compelling introduction with a real-world problem
+- Multiple sections with clear headings
+- At least 3 practical code examples
+- Best practices and common pitfalls
+- A conclusion with actionable takeaways
+Make it comprehensive and valuable for intermediate to senior developers.`,
           },
         ],
         tools: [
@@ -137,11 +149,11 @@ serve(async (req: Request) => {
                 properties: {
                   title: { type: "string", description: "Engaging blog post title" },
                   excerpt: { type: "string", description: "1-2 sentence summary (max 200 chars)" },
-                  content: { type: "string", description: "Full blog post content in markdown" },
+                  content: { type: "string", description: "Full blog post content in markdown, 1000-1500 words" },
                   tags: {
                     type: "array",
                     items: { type: "string" },
-                    description: "2-4 relevant tags",
+                    description: "3-4 relevant tags",
                   },
                 },
                 required: ["title", "excerpt", "content", "tags"],
@@ -183,7 +195,7 @@ serve(async (req: Request) => {
 
     if (insertError) throw insertError;
 
-    console.log(`Blog post generated: "${title}"`);
+    console.log(`Blog post generated successfully: "${title}" (${readTime})`);
 
     return new Response(
       JSON.stringify({ success: true, title, slug }),
