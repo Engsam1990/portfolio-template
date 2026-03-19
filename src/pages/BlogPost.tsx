@@ -765,7 +765,7 @@ const BlogPost = () => {
       )}
 
       {/* Content */}
-      <section className="px-4 pb-20">
+      <section className="px-4 pb-20" ref={articleRef}>
         <motion.article
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
