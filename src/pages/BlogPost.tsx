@@ -529,18 +529,26 @@ const BlogPost = () => {
   });
 
   const { data: relatedPosts } = useQuery({
-    queryKey: ["related-posts", post?.tags],
-    enabled: !!post?.tags?.length,
+    queryKey: ["related-posts", post?.tags, slug],
+    enabled: !!post,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("blog_posts")
         .select("id, slug, title, excerpt, cover_image, tags, read_time, published_at")
         .eq("published", true)
-        .neq("slug", slug)
+        .neq("slug", slug!)
         .limit(3);
       
       if (error) throw error;
-      return data || [];
+      if (data && data.length > 0) return data;
+
+      // Fallback to sample posts
+      return Object.values(samplePosts)
+        .filter((p) => p.slug !== slug)
+        .slice(0, 3)
+        .map(({ id, slug, title, excerpt, cover_image, tags, read_time, published_at }) => ({
+          id, slug, title, excerpt, cover_image, tags, read_time, published_at
+        }));
     }
   });
 
