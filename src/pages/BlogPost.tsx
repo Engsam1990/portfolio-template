@@ -636,10 +636,10 @@ const BlogPost = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <Link to="/#blog">
+            <Link to="/blog">
               <Button variant="ghost" className="mb-8 hover:bg-primary/10">
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to Blog
+                Back to All Articles
               </Button>
             </Link>
 
