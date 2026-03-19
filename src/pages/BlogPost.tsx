@@ -652,6 +652,33 @@ const BlogPost = () => {
         tags={post.tags || []}
       />
       <ScrollProgress />
+      
+      {/* Reading Progress Indicator */}
+      {readProgress > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="fixed top-1 right-4 z-[61] bg-background/80 backdrop-blur-sm border border-border rounded-full px-3 py-1 flex items-center gap-2 shadow-lg"
+        >
+          <div className="w-8 h-8 relative">
+            <svg className="w-8 h-8 -rotate-90" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15" fill="none" stroke="hsl(var(--muted))" strokeWidth="3" />
+              <circle
+                cx="18" cy="18" r="15" fill="none"
+                stroke="hsl(var(--primary))"
+                strokeWidth="3"
+                strokeDasharray={`${readProgress * 0.9425} 94.25`}
+                strokeLinecap="round"
+                className="transition-all duration-200"
+              />
+            </svg>
+            <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-foreground">
+              {readProgress}%
+            </span>
+          </div>
+        </motion.div>
+      )}
+
       <Navbar />
 
       {/* Hero */}
