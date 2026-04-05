@@ -52,6 +52,87 @@ function calculateReadTime(content: string): string {
   return `${minutes} min read`;
 }
 
+async function verifyAdmin(req: Request): Promise<boolean> {
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader?.startsWith("Bearer ")) return false;
+
+  const authClient = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_ANON_KEY")!,
+    { global: { headers: { Authorization: authHeader } } }
+  );
+
+  const token = authHeader.replace("Bearer ", "");
+  const { data: claimsData, error: claimsError } = await authClient.auth.getUser(token);
+  if (claimsError || !claimsData?.user) return false;
+
+  const { data: roleData } = await authClient
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", claimsData.user.id)
+    .eq("role", "admin")
+    .maybeSingle();
+
+  return !!roleData;
+}
+
+async function generateCoverImage(
+  title: string,
+  tags: string[],
+  LOVABLE_API_KEY: string,
+  supabase: ReturnType<typeof createClient>
+): Promise<string | null> {
+  try {
+    const prompt = `Create a modern, professional tech blog cover image for an article titled "${title}". The image should feature abstract technology elements related to ${tags.join(", ")}. Use a dark, sophisticated color palette with vibrant accent colors. Include subtle code elements, geometric patterns, or circuit-like designs. The image should be clean and suitable as a blog header. No text in the image.`;
+
+    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${LOVABLE_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "google/gemini-3.1-flash-image-preview",
+        messages: [{ role: "user", content: prompt }],
+        modalities: ["image", "text"],
+      }),
+    });
+
+    if (!response.ok) {
+      console.error("Image generation failed:", response.status);
+      return null;
+    }
+
+    const data = await response.json();
+    const imageUrl = data.choices?.[0]?.message?.images?.[0]?.image_url?.url;
+    if (!imageUrl) {
+      console.error("No image in AI response");
+      return null;
+    }
+
+    // Extract base64 data and upload to storage
+    const base64Data = imageUrl.replace(/^data:image\/\w+;base64,/, "");
+    const imageBytes = Uint8Array.from(atob(base64Data), (c) => c.charCodeAt(0));
+    const fileName = `cover-${Date.now()}.png`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("blog-covers")
+      .upload(fileName, imageBytes, { contentType: "image/png", upsert: false });
+
+    if (uploadError) {
+      console.error("Upload error:", uploadError.message);
+      return null;
+    }
+
+    const { data: publicUrl } = supabase.storage.from("blog-covers").getPublicUrl(fileName);
+    console.log("Cover image generated:", publicUrl.publicUrl);
+    return publicUrl.publicUrl;
+  } catch (err) {
+    console.error("Cover image generation error:", err);
+    return null;
+  }
+}
+
 serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -61,42 +142,12 @@ serve(async (req: Request) => {
     const body = await req.json().catch(() => ({}));
     const isCronTrigger = typeof body.trigger === "string" && body.trigger.startsWith("cron-");
 
-    // For non-cron requests, require admin authentication
     if (!isCronTrigger) {
-      const authHeader = req.headers.get("Authorization");
-      if (!authHeader?.startsWith("Bearer ")) {
+      const isAdmin = await verifyAdmin(req);
+      if (!isAdmin) {
         return new Response(
           JSON.stringify({ error: "Unauthorized" }),
           { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
-        );
-      }
-
-      const authClient = createClient(
-        Deno.env.get("SUPABASE_URL")!,
-        Deno.env.get("SUPABASE_ANON_KEY")!,
-        { global: { headers: { Authorization: authHeader } } }
-      );
-
-      const token = authHeader.replace("Bearer ", "");
-      const { data: claimsData, error: claimsError } = await authClient.auth.getUser(token);
-      if (claimsError || !claimsData?.user) {
-        return new Response(
-          JSON.stringify({ error: "Unauthorized" }),
-          { status: 401, headers: { "Content-Type": "application/json", ...corsHeaders } }
-        );
-      }
-
-      const { data: roleData } = await authClient
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", claimsData.user.id)
-        .eq("role", "admin")
-        .maybeSingle();
-
-      if (!roleData) {
-        return new Response(
-          JSON.stringify({ error: "Forbidden: admin role required" }),
-          { status: 403, headers: { "Content-Type": "application/json", ...corsHeaders } }
         );
       }
     }
@@ -109,9 +160,7 @@ serve(async (req: Request) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    // Pick a random topic
     const topic = TOPICS[Math.floor(Math.random() * TOPICS.length)];
-
     console.log(`Generating blog post about: "${topic}" (trigger: ${body.trigger || "manual"})`);
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
@@ -125,7 +174,7 @@ serve(async (req: Request) => {
         messages: [
           {
             role: "system",
-            content: `You are a senior full-stack developer named Samuel Mwaniki Muthui writing technical blog posts. Write in first person, sharing practical experience. Use markdown formatting with code examples. Posts should be 1000-1500 words, educational and actionable. Include real-world scenarios from building web apps in the Kenyan tech ecosystem when relevant. Make the content in-depth with multiple sections, practical tips, and production-ready code examples.`,
+            content: `You are a senior full-stack developer named Samuel Mwaniki Muthui writing technical blog posts. Write in first person, sharing practical experience. Use markdown formatting with code examples. Posts should be 1000-1500 words, educational and actionable. Include real-world scenarios from building web apps in the Kenyan tech ecosystem when relevant.`,
           },
           {
             role: "user",
@@ -134,8 +183,7 @@ serve(async (req: Request) => {
 - Multiple sections with clear headings
 - At least 3 practical code examples
 - Best practices and common pitfalls
-- A conclusion with actionable takeaways
-Make it comprehensive and valuable for intermediate to senior developers.`,
+- A conclusion with actionable takeaways`,
           },
         ],
         tools: [
@@ -149,12 +197,8 @@ Make it comprehensive and valuable for intermediate to senior developers.`,
                 properties: {
                   title: { type: "string", description: "Engaging blog post title" },
                   excerpt: { type: "string", description: "1-2 sentence summary (max 200 chars)" },
-                  content: { type: "string", description: "Full blog post content in markdown, 1000-1500 words" },
-                  tags: {
-                    type: "array",
-                    items: { type: "string" },
-                    description: "3-4 relevant tags",
-                  },
+                  content: { type: "string", description: "Full blog post content in markdown" },
+                  tags: { type: "array", items: { type: "string" }, description: "3-4 relevant tags" },
                 },
                 required: ["title", "excerpt", "content", "tags"],
                 additionalProperties: false,
@@ -179,8 +223,13 @@ Make it comprehensive and valuable for intermediate to senior developers.`,
     const args = JSON.parse(toolCall.function.arguments);
     const { title, excerpt, content, tags } = args;
 
+    // Generate cover image in parallel with slug/readtime calculation
+    const coverImagePromise = generateCoverImage(title, tags, LOVABLE_API_KEY, supabase);
+
     const slug = slugify(title) + "-" + Date.now();
     const readTime = calculateReadTime(content);
+
+    const coverImage = await coverImagePromise;
 
     const { error: insertError } = await supabase.from("blog_posts").insert({
       title,
@@ -189,16 +238,17 @@ Make it comprehensive and valuable for intermediate to senior developers.`,
       content,
       tags,
       read_time: readTime,
+      cover_image: coverImage,
       published: true,
       published_at: new Date().toISOString(),
     });
 
     if (insertError) throw insertError;
 
-    console.log(`Blog post generated successfully: "${title}" (${readTime})`);
+    console.log(`Blog post generated: "${title}" (${readTime}) cover: ${coverImage ? "yes" : "no"}`);
 
     return new Response(
-      JSON.stringify({ success: true, title, slug }),
+      JSON.stringify({ success: true, title, slug, hasCoverImage: !!coverImage }),
       { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
     );
   } catch (error: any) {
