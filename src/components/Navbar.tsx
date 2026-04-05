@@ -10,7 +10,7 @@ const navLinks = [
   { label: "Skills", href: "https://samuelmuthui.top/#skills", isSection: true },
   { label: "Projects", href: "https://samuelmuthui.top/#projects", isSection: true },
   { label: "Services", href: "/services", isSection: false },
-  { label: "Blog", href: "https://samuelmuthui.top/#blog", isSection: true },
+  { label: "Blog", href: "/blog", isSection: false },
   { label: "Contact", href: "https://samuelmuthui.top/#contact", isSection: true },
 ];
 
