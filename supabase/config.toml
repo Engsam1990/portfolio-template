@@ -1,7 +1,1 @@
-project_id = "jonkgdvlyaofxtzoowxf"
-
-[functions.generate-blog-post]
-verify_jwt = false
-
-[functions.create-booking]
-verify_jwt = false
+project_id = "vuzmvxizbntfvmfcojff"
