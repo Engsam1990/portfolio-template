@@ -1,4 +1,4 @@
-import { ArrowDown, Github, Linkedin, Mail, MapPin, Download, Sparkles, Twitter } from "lucide-react";
+import { ArrowDown, Github, Linkedin, Mail, MapPin, Download, Sparkles, Twitter, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { usePersona } from "@/config/PersonaContext";
